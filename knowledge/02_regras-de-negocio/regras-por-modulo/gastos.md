@@ -1,7 +1,7 @@
 ---
 type: regras-modulo
 modulo: gastos
-ultima_atualizacao: 2026-11-11
+ultima_atualizacao: 2026-11-30
 ---
 
 # Gastos
@@ -70,6 +70,17 @@ Ao **salvar** com `type` diferente do persistido:
 - **Desvincula** da série antiga (`base_expense_id = null`). Se o item era raiz, promove o próximo irmão a nova raiz; irmãos permanecem no tipo antigo.
 - Sanitiza campos do tipo destino (parcelas / `repeat_all_months`).
 - Se o destino for fixo com “repetir todos os meses” ou parcelado com total > parcela atual, **gera** o restante da série como no create (RN-G05 / RN-X05).
+
+## RN-X09 — Limite de categoria (DEV-188)
+
+Limite mensal opcional em R$ por nome de categoria (`finance_settings.expense_category_limits`).
+
+- Ausência de chave = sem teto.
+- Valor deve ser `> 0`.
+- Comparação no Resumo de Gastos: soma de **todos** os gastos da categoria no mês aberto (mesma base da aba).
+- **Não** bloqueia create/update de gasto.
+- Rename de categoria move a chave; exclusão da categoria das settings remove a chave.
+- Distinto do limite de crédito do cartão e das metas da regra 50/30/20.
 
 ## RN-X08 — Data por ocorrência na série (DEV-176)
 

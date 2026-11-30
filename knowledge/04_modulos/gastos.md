@@ -2,16 +2,16 @@
 type: modulo
 nome: Gastos
 status: Ativo
-versao: "1.7"
+versao: "1.8"
 owner: Development
-ultima_atualizacao: 2026-11-11
-tags: [gastos, expenses, frontend, supabase, csv]
+ultima_atualizacao: 2026-11-30
+tags: [gastos, expenses, frontend, supabase, csv, limites]
 dependencias: [autenticacao]
 ---
 
 # Módulo — Gastos
 
-Documento-base em `knowledge/04_modulos/gastos.md`. Atualize quando tipos, parcelas, efetivação não-cartão, vínculo por nome do cartão, categorias, **troca de tipo na edição** ou **importação CSV assistida** mudarem.
+Documento-base em `knowledge/04_modulos/gastos.md`. Atualize quando tipos, parcelas, efetivação não-cartão, vínculo por nome do cartão, categorias, **limites de categoria**, **troca de tipo na edição** ou **importação CSV assistida** mudarem.
 
 Regras: [`../02_regras-de-negocio/regras-por-modulo/gastos.md`](../02_regras-de-negocio/regras-por-modulo/gastos.md). Cartão (fatura): [`../02_regras-de-negocio/regras-por-modulo/cartoes.md`](../02_regras-de-negocio/regras-por-modulo/cartoes.md). Termos: [`../01_produto/glossario.md`](../01_produto/glossario.md). Persistência: [`../03_arquitetura/banco-de-dados.md`](../03_arquitetura/banco-de-dados.md).
 
@@ -40,6 +40,7 @@ Registra **despesas do mês** (fixo, variável, parcelado), marca as não-cartã
 - Fixo com `repeatAllMonths`: mesmos 11 meses do ano civil que entradas (RN-G05); `paid` não se copia
 - Datas de série: cada clone/parcela recebe `date` rebaseada no próprio `year_month` (mesmo dia, clamp em meses curtos — RN-X08 / DEV-176)
 - CRUD de categorias; renomear propaga em **todas** as `expenses` do usuário; excluir bloqueado se a categoria estiver em uso em **qualquer** mês (RN-X06 / RN-G06)
+- **Limites de categoria** (RN-X09): mapa opcional em `finance_settings.expense_category_limits`; UI no Resumo (definir/editar/remover); não bloqueia lançamentos; rename/remove sincronizam o mapa
 - **Troca de tipo** no formulário (criar/editar): um único form por `activeTab` preserva campos comuns; no update, `type` muda só no registro aberto, com unlink/promote de série e geração de nova série se aplicável (RN-X07)
 - Aceitar rascunho de gasto vindo da conquista de desejo (o desejo só fecha **depois** do INSERT)
 - **Importar CSV** (CTA em Gastos): origem conta | cartão → mapear colunas (incl. Parcela opcional) → revisar ações/match + evidência de parcela → importar lote com falha parcial (CSV-01…CSV-06)
@@ -82,6 +83,7 @@ frontend/src/
   utils/business/installmentDetect.ts          # N/M, Nx, Única/À vista; resolveInstallmentFromCsv
   utils/business/expenseMatch.ts               # score fixo/parcela + sugestão de ação
   utils/business/duplicateMatch.ts             # fingerprint 4-campos (DUP-01 / DEV-184)
+  utils/business/categoryLimitProgress.ts      # progresso gasto vs limite (RN-X09 / DEV-188)
   utils/business/csvImportBuild.ts             # monta linhas de revisão (+ categoria na associação, CSV-07)
   utils/business/__tests__/csvImport.test.ts   # Vitest parse/normalize/match/parcela
   utils/business/__tests__/duplicateMatch.test.ts
@@ -128,6 +130,7 @@ Backend `backend/src/routes/expenses.ts` + Zod existe no monorepo; **produção 
 | Campo | Tipo | Descrição |
 | --- | --- | --- |
 | `expense_categories` | TEXT[] | Seed `DEFAULT_EXPENSE_CATEGORIES` no signup |
+| `expense_category_limits` | JSONB | Mapa `{ "Mercado": 800 }` — limites mensais opcionais (DEV-188); default `{}` |
 | `payment_methods` | TEXT[] | Seed `DEFAULT_PAYMENT_METHODS`; **sem CRUD** na UI de gastos |
 
 ### Contrato TypeScript (`Expense`)
@@ -251,6 +254,7 @@ Detalhe: [`../02_regras-de-negocio/regras-por-modulo/gastos.md`](../02_regras-de
 | RN-X04 | Cartão: sem checkbox de pago no item; caixa = fatura | UI `isExpenseLinkedToCard`; `isExpenseEffectivelyPaid` no resumo; origem CSV cartão |
 | RN-X05 | Excluir este mês = um registro (buraco ok); todas = série | `deleteExpense(false)` vs `deleteInstallmentExpense` |
 | RN-X06 | CRUD categorias; rename propaga | `updateExpenseCategory` no hook |
+| RN-X09 | Limite de categoria opcional; não bloqueia gasto; sync rename/remove | `expense_category_limits`; `categoryLimitProgress.ts`; Resumo em `ExpenseSection` |
 | RN-X08 | `date` de cada ocorrência = dia do root no `year_month` (clamp) | RPC `rebase_date_to_year_month` + `rebaseDateToYearMonth` no adapter |
 | RN-G05 | Fixo+repeat = outros 11 meses do **mesmo** ano civil | `calculateRemainingMonths` (não usa `installments.ts`) |
 | RN-G06 | Não excluir categoria em uso em **qualquer** mês | Adapter `updateExpenseCategories` (existence check em `expenses`); UI propaga erro |
@@ -351,6 +355,7 @@ npm test --workspace=frontend
 | 2026-09-04 | 1.4 | CSV-06: coluna Parcela + evidência N/total na revisão do import | DEV-105 | Technical Writer |
 | 2026-10-16 | 1.5 | Remove carteiras: efetivar só com toggle; sem `account_id`, sync de fatura nem carteira no CSV | DEV-151 | Technical Writer |
 | 2026-11-11 | 1.6 | Datas de série rebaseadas por `year_month` (RN-X08); RPC + adapter | DEV-176 | Technical Writer |
+| 2026-11-30 | 1.8 | Limites de categoria no Resumo (RN-X09); JSONB `expense_category_limits` | DEV-188 | Technical Writer |
 
 ---
 
