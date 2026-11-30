@@ -43,6 +43,11 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { DeleteConfirmDialog } from '@/components/ui/delete-confirm-dialog';
 import { ApplyToAllDialog } from '@/components/ui/apply-to-all-dialog';
 import { CurrencyInput, parseCurrencyToNumber } from '@/components/ui/currency-input';
@@ -61,6 +66,12 @@ import { computeCategoryLimitProgress } from '@/utils/business/categoryLimitProg
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { showSelectionHintIfNeeded } from '@/utils/selectionHint';
 import { toast } from 'sonner';
+
+const EXPENSE_TYPE_LABEL: Record<Expense['type'], string> = {
+  fixed: 'Fixo',
+  variable: 'Variável',
+  installment: 'Parcelado',
+};
 
 type PersistHandler = (
   expense: Omit<Expense, 'id'>,
@@ -675,7 +686,7 @@ const ExpenseItem = ({
   );
 };
 
-// Summary item: barra de participação no total + faixa separada de limite (DEV-188)
+// Summary item: participação + limite + lista expansível de itens (DEV-188 / DEV-192)
 const CategorySummaryItem = ({
   category,
   total,
@@ -683,6 +694,7 @@ const CategorySummaryItem = ({
   shouldAnimate,
   categoryLimit,
   onEditLimit,
+  items,
 }: {
   category: string;
   total: number;
@@ -690,99 +702,169 @@ const CategorySummaryItem = ({
   shouldAnimate: boolean;
   categoryLimit?: number;
   onEditLimit?: () => void;
+  items: Expense[];
 }) => {
+  const [open, setOpen] = useState(false);
   const shareOfTotal = groupTotal > 0 ? (total / groupTotal) * 100 : 0;
   const progress = computeCategoryLimitProgress(total, categoryLimit);
   const limitBarPercent = progress.hasLimit
     ? Math.min(progress.ratio * 100, 100)
     : 0;
+  const sortedItems = useMemo(
+    () =>
+      [...items].sort((a, b) => {
+        const dateA = a.date ?? a.createdAt ?? '';
+        const dateB = b.date ?? b.createdAt ?? '';
+        const cmp = dateB.localeCompare(dateA);
+        if (cmp !== 0) return cmp;
+        return b.value - a.value;
+      }),
+    [items]
+  );
 
   return (
-    <div className="rounded-md bg-muted/30 px-3 py-1.5 space-y-1.5">
-      {/* Barra de participação no mês (inalterada em significado) */}
-      <div className="relative flex items-center justify-between overflow-hidden rounded-md gap-2 min-h-8">
-        <div
-          className={cn(
-            'absolute inset-y-0 left-0 rounded-md bg-expense-light',
-            shouldAnimate ? 'progress-bar-animate' : 'transition-[width] duration-300'
-          )}
-          style={{
-            width: shouldAnimate ? undefined : `${shareOfTotal}%`,
-            '--progress-width': `${shareOfTotal}%`,
-          } as React.CSSProperties & { '--progress-width'?: string }}
-        />
-        <div className="relative flex items-center justify-between w-full z-10 min-w-0 gap-2">
-          <Badge
-            variant="secondary"
-            className="text-xs rounded-md px-2 py-0.5 bg-transparent text-expense border-0 cursor-default"
-          >
-            {category}
-          </Badge>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="text-xs text-muted-foreground font-medium tabular-nums">
-              {shareOfTotal.toFixed(1)}%
-            </span>
-            <span className="font-bold whitespace-nowrap text-sm text-expense tabular-nums">
-              {formatCurrency(total)}
-            </span>
-            {onEditLimit && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 text-muted-foreground hover:text-foreground"
-                onClick={onEditLimit}
-                aria-label={
-                  progress.hasLimit
-                    ? `Editar limite de ${category}`
-                    : `Definir limite de ${category}`
-                }
-                title={progress.hasLimit ? 'Editar limite' : 'Definir limite'}
-              >
-                <Target className="h-3.5 w-3.5" />
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Faixa de limite — visual distinto da barra de participação */}
-      {progress.hasLimit && progress.limit != null && (
-        <div className="space-y-1 pl-0.5 pr-0.5">
-          <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="text-muted-foreground">Limite</span>
-            <span
-              className={cn(
-                'tabular-nums',
-                progress.over
-                  ? 'text-amber-700 dark:text-amber-400 font-medium'
-                  : 'text-muted-foreground'
-              )}
-            >
-              {progress.over
-                ? `+${formatCurrency(progress.overAmount)} acima de ${formatCurrency(progress.limit)}`
-                : `${formatCurrency(total)} / ${formatCurrency(progress.limit)}`}
-            </span>
-          </div>
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <div className="rounded-md bg-muted/30 px-3 py-1.5 space-y-1.5">
+        <div className="relative flex items-center justify-between overflow-hidden rounded-md gap-2 min-h-8">
           <div
-            className="h-1.5 rounded-full bg-background/80 border border-border/60 overflow-hidden"
-            role="progressbar"
-            aria-valuenow={Math.round(limitBarPercent)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`Uso do limite de ${category}`}
-          >
-            <div
-              className={cn(
-                'h-full rounded-full transition-[width] duration-300',
-                progress.over ? 'bg-amber-500/70' : 'bg-foreground/20'
+            className={cn(
+              'absolute inset-y-0 left-0 rounded-md bg-expense-light',
+              shouldAnimate ? 'progress-bar-animate' : 'transition-[width] duration-300'
+            )}
+            style={{
+              width: shouldAnimate ? undefined : `${shareOfTotal}%`,
+              '--progress-width': `${shareOfTotal}%`,
+            } as React.CSSProperties & { '--progress-width'?: string }}
+          />
+          <div className="relative flex items-center justify-between w-full z-10 min-w-0 gap-2">
+            <div className="flex items-center gap-0.5 min-w-0">
+              <CollapsibleTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+                  aria-expanded={open}
+                  aria-label={
+                    open
+                      ? `Recolher itens de ${category}`
+                      : `Exibir itens de ${category}`
+                  }
+                  title={open ? 'Recolher itens' : 'Ver itens do mês'}
+                >
+                  <ChevronDown
+                    className={cn(
+                      'h-3.5 w-3.5 transition-transform duration-200',
+                      open && 'rotate-180'
+                    )}
+                  />
+                </Button>
+              </CollapsibleTrigger>
+              <Badge
+                variant="secondary"
+                className="text-xs rounded-md px-2 py-0.5 bg-transparent text-expense border-0 cursor-default truncate"
+              >
+                {category}
+              </Badge>
+              <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+                ({sortedItems.length})
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="text-xs text-muted-foreground font-medium tabular-nums">
+                {shareOfTotal.toFixed(1)}%
+              </span>
+              <span className="font-bold whitespace-nowrap text-sm text-expense tabular-nums">
+                {formatCurrency(total)}
+              </span>
+              {onEditLimit && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7 text-muted-foreground hover:text-foreground"
+                  onClick={onEditLimit}
+                  aria-label={
+                    progress.hasLimit
+                      ? `Editar limite de ${category}`
+                      : `Definir limite de ${category}`
+                  }
+                  title={progress.hasLimit ? 'Editar limite' : 'Definir limite'}
+                >
+                  <Target className="h-3.5 w-3.5" />
+                </Button>
               )}
-              style={{ width: `${limitBarPercent}%` }}
-            />
+            </div>
           </div>
         </div>
-      )}
-    </div>
+
+        {progress.hasLimit && progress.limit != null && (
+          <div className="space-y-1 pl-0.5 pr-0.5">
+            <div className="flex items-center justify-between gap-2 text-[11px]">
+              <span className="text-muted-foreground">Limite</span>
+              <span
+                className={cn(
+                  'tabular-nums',
+                  progress.over
+                    ? 'text-amber-700 dark:text-amber-400 font-medium'
+                    : 'text-muted-foreground'
+                )}
+              >
+                {progress.over
+                  ? `+${formatCurrency(progress.overAmount)} acima de ${formatCurrency(progress.limit)}`
+                  : `${formatCurrency(total)} / ${formatCurrency(progress.limit)}`}
+              </span>
+            </div>
+            <div
+              className="h-1.5 rounded-full bg-background/80 border border-border/60 overflow-hidden"
+              role="progressbar"
+              aria-valuenow={Math.round(limitBarPercent)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Uso do limite de ${category}`}
+            >
+              <div
+                className={cn(
+                  'h-full rounded-full transition-[width] duration-300',
+                  progress.over ? 'bg-amber-500/70' : 'bg-foreground/20'
+                )}
+                style={{ width: `${limitBarPercent}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        <CollapsibleContent className="space-y-1 pt-0.5 data-[state=closed]:animate-none">
+          <ul className="rounded-md border border-border/50 bg-background/60 divide-y divide-border/40 overflow-hidden">
+            {sortedItems.map((item) => (
+              <li
+                key={item.id}
+                className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-foreground">
+                    {item.description || '—'}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground tabular-nums">
+                    {EXPENSE_TYPE_LABEL[item.type]}
+                    {item.type === 'installment' &&
+                    item.currentInstallment != null &&
+                    item.totalInstallments != null
+                      ? ` ${item.currentInstallment}/${item.totalInstallments}`
+                      : ''}
+                    {' · '}
+                    {formatItemDayMonth(item.date, item.createdAt)}
+                  </p>
+                </div>
+                <span className="shrink-0 font-semibold tabular-nums text-expense">
+                  {formatCurrency(item.value)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </CollapsibleContent>
+      </div>
+    </Collapsible>
   );
 };
 
@@ -1061,6 +1143,15 @@ const ExpenseSectionComponent = ({
 
   // Group by category for summary view - combine all expense types
   const allExpensesByCategory = useMemo(() => groupByCategory(expenses, sortOption), [expenses, sortOption]);
+
+  const expensesByCategory = useMemo(() => {
+    const map: Record<string, Expense[]> = {};
+    for (const expense of expenses) {
+      if (!map[expense.category]) map[expense.category] = [];
+      map[expense.category].push(expense);
+    }
+    return map;
+  }, [expenses]);
 
   // Anima a barra de participação só ao entrar no Resumo; desliga depois
   // para re-renders (ex.: digitar no modal de limite) não reiniciarem a animação.
@@ -1513,6 +1604,7 @@ const ExpenseSectionComponent = ({
                 onEditLimit={
                   onSetCategoryLimit ? () => openLimitDialog(category) : undefined
                 }
+                items={expensesByCategory[category] ?? []}
               />
             ))}
           </div>

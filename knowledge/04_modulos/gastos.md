@@ -207,7 +207,7 @@ Mesma rota autenticada `/`. Aba `activeTab = 'expense'` (rótulo **Gastos**). Se
 
 | Superfície | Componente | Observação |
 | --- | --- | --- |
-| `/` · aba Gastos | `ExpenseSection` | Form; lista agrupada fixo / variável / parcelado; visão resumo por categoria; CTA **Importar CSV** |
+| `/` · aba Gastos | `ExpenseSection` | Form; lista agrupada fixo / variável / parcelado; visão resumo por categoria (expandir itens do mês — DEV-192; limites — DEV-188); CTA **Importar CSV** |
 | Import CSV | `ImportExpensesCsvDialog` | 4 steps; copy “nada é gravado até confirmar” |
 | Toggle pago (não-cartão) | `StatusToggleBadge` | Só `paid`; sem diálogo |
 | Toggle no cartão | Badge 60% opacity | Não chama `updateExpense.paid`; clique abre detalhe da fatura (módulo cartões) |
