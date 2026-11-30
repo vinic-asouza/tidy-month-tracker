@@ -110,6 +110,8 @@ const Index = () => {
     addExpenseCategory,
     updateExpenseCategory,
     deleteExpenseCategory,
+    setExpenseCategoryLimit,
+    removeExpenseCategoryLimit,
     addIncomeTag,
     updateIncomeTag,
     deleteIncomeTag,
@@ -819,6 +821,9 @@ const Index = () => {
                 addExpenseCategory={addExpenseCategory}
                 updateExpenseCategory={updateExpenseCategory}
                 deleteExpenseCategory={deleteExpenseCategory}
+                expenseCategoryLimits={settings.expenseCategoryLimits}
+                setExpenseCategoryLimit={setExpenseCategoryLimit}
+                removeExpenseCategoryLimit={removeExpenseCategoryLimit}
                 addInvestmentTag={addInvestmentTag}
                 updateInvestmentTag={updateInvestmentTag}
                 deleteInvestmentTag={deleteInvestmentTag}

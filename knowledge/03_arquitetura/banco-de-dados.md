@@ -1,7 +1,7 @@
 ---
 type: arquitetura
 titulo: Banco de dados
-ultima_atualizacao: 2026-10-24
+ultima_atualizacao: 2026-11-30
 ---
 
 # Banco de dados
@@ -19,7 +19,7 @@ Projeto em uso: `tidy-tracker`, ID `yoinjsmlntehikilqoxx`, região `us-east-2` (
 | Tabela | Papel |
 | --- | --- |
 | `profiles` | Trigger no signup; o painel lê só o progresso do guia de primeiro acesso (`onboarding_step`, `onboarding_completed_at`, `onboarding_dismissed`) |
-| `finance_settings` | Tags, categorias, métodos de pagamento |
+| `finance_settings` | Tags, categorias, métodos de pagamento; `expense_category_limits` JSONB (DEV-188) |
 | `incomes` | Entradas; `received` |
 | `expenses` | Gastos; `paid`; tipo fixo/variável/parcelado; `credit_card_id` (FK opcional); `payment_method` (rótulo) |
 | `investments` | Aportes; `invested` |
