@@ -6,6 +6,11 @@ import {
   DEFAULT_INVESTMENT_TAGS,
   DEFAULT_PAYMENT_METHODS,
 } from '@/types/finance';
+import {
+  normalizeExpenseCategoryLimits,
+  pruneCategoryLimits,
+  renameCategoryLimitKey,
+} from '@/utils/business/categoryLimitProgress';
 import { throwIfError } from './helpers';
 
 function getDefaultSettings(): FinanceSettings {
@@ -14,6 +19,7 @@ function getDefaultSettings(): FinanceSettings {
     expenseCategories: DEFAULT_EXPENSE_CATEGORIES,
     investmentTags: DEFAULT_INVESTMENT_TAGS,
     paymentMethods: DEFAULT_PAYMENT_METHODS,
+    expenseCategoryLimits: {},
   };
 }
 
@@ -54,6 +60,7 @@ async function updateSettingsColumn(
       expense_categories: defaults.expenseCategories,
       investment_tags: defaults.investmentTags,
       payment_methods: defaults.paymentMethods,
+      expense_category_limits: defaults.expenseCategoryLimits,
       [column]: normalized,
     });
 
@@ -61,10 +68,39 @@ async function updateSettingsColumn(
   }
 }
 
+async function upsertExpenseCategoryLimits(
+  userId: string,
+  limits: Record<string, number>
+): Promise<void> {
+  const normalized = normalizeExpenseCategoryLimits(limits);
+  const { data, error } = await supabase
+    .from('finance_settings')
+    .update({ expense_category_limits: normalized })
+    .eq('user_id', userId)
+    .select('user_id');
+
+  throwIfError(error);
+
+  if (!data || data.length === 0) {
+    const defaults = getDefaultSettings();
+    const { error: insertError } = await supabase.from('finance_settings').insert({
+      user_id: userId,
+      income_tags: defaults.incomeTags,
+      expense_categories: defaults.expenseCategories,
+      investment_tags: defaults.investmentTags,
+      payment_methods: defaults.paymentMethods,
+      expense_category_limits: normalized,
+    });
+    throwIfError(insertError);
+  }
+}
+
 export async function getSettings(userId: string): Promise<FinanceSettings> {
   const { data, error } = await supabase
     .from('finance_settings')
-    .select('income_tags, expense_categories, investment_tags, payment_methods')
+    .select(
+      'income_tags, expense_categories, investment_tags, payment_methods, expense_category_limits'
+    )
     .eq('user_id', userId)
     .maybeSingle();
 
@@ -76,6 +112,7 @@ export async function getSettings(userId: string): Promise<FinanceSettings> {
     expenseCategories: data.expense_categories || DEFAULT_EXPENSE_CATEGORIES,
     investmentTags: data.investment_tags || DEFAULT_INVESTMENT_TAGS,
     paymentMethods: data.payment_methods || DEFAULT_PAYMENT_METHODS,
+    expenseCategoryLimits: normalizeExpenseCategoryLimits(data.expense_category_limits),
   };
 }
 
@@ -190,7 +227,8 @@ export async function updateExpenseCategories(
   categories: string[]
 ): Promise<void> {
   const current = await getSettings(userId);
-  const removed = current.expenseCategories.filter((c) => !categories.includes(c));
+  const normalized = normalizeTagList(categories);
+  const removed = current.expenseCategories.filter((c) => !normalized.includes(c));
   for (const category of removed) {
     if (await isExpenseCategoryInUse(userId, category)) {
       throw new Error(
@@ -198,7 +236,31 @@ export async function updateExpenseCategories(
       );
     }
   }
-  await updateSettingsColumn(userId, 'expense_categories', categories);
+
+  const prunedLimits = pruneCategoryLimits(current.expenseCategoryLimits, normalized);
+  const { data, error } = await supabase
+    .from('finance_settings')
+    .update({
+      expense_categories: normalized,
+      expense_category_limits: prunedLimits,
+    })
+    .eq('user_id', userId)
+    .select('user_id');
+
+  throwIfError(error);
+
+  if (!data || data.length === 0) {
+    const defaults = getDefaultSettings();
+    const { error: insertError } = await supabase.from('finance_settings').insert({
+      user_id: userId,
+      income_tags: defaults.incomeTags,
+      expense_categories: normalized,
+      investment_tags: defaults.investmentTags,
+      payment_methods: defaults.paymentMethods,
+      expense_category_limits: prunedLimits,
+    });
+    throwIfError(insertError);
+  }
 }
 
 export async function updateInvestmentTags(userId: string, tags: string[]): Promise<void> {
@@ -228,7 +290,7 @@ export async function updateExpenseCategoryInExpenses(
   throwIfError(error);
 }
 
-/** Rename de categoria de gasto: sem guard de uso, propagando para o histórico. */
+/** Rename de categoria de gasto: sem guard de uso, propagando para o histórico + limites. */
 export async function renameExpenseCategory(
   userId: string,
   oldCategory: string,
@@ -238,7 +300,69 @@ export async function renameExpenseCategory(
   const categories = current.expenseCategories.map((c) =>
     c === oldCategory ? newCategory : c
   );
+  const limits = renameCategoryLimitKey(
+    current.expenseCategoryLimits,
+    oldCategory,
+    newCategory
+  );
 
-  await updateSettingsColumn(userId, 'expense_categories', categories);
+  const { data, error } = await supabase
+    .from('finance_settings')
+    .update({
+      expense_categories: normalizeTagList(categories),
+      expense_category_limits: limits,
+    })
+    .eq('user_id', userId)
+    .select('user_id');
+
+  throwIfError(error);
+
+  if (!data || data.length === 0) {
+    const defaults = getDefaultSettings();
+    const { error: insertError } = await supabase.from('finance_settings').insert({
+      user_id: userId,
+      income_tags: defaults.incomeTags,
+      expense_categories: normalizeTagList(categories),
+      investment_tags: defaults.investmentTags,
+      payment_methods: defaults.paymentMethods,
+      expense_category_limits: limits,
+    });
+    throwIfError(insertError);
+  }
+
   await updateExpenseCategoryInExpenses(userId, oldCategory, newCategory);
+}
+
+/** Define ou atualiza o limite mensal de uma categoria (valor > 0). */
+export async function setExpenseCategoryLimit(
+  userId: string,
+  category: string,
+  limit: number
+): Promise<void> {
+  const name = category.trim();
+  if (!name) {
+    throw new Error('Categoria inválida');
+  }
+  if (!Number.isFinite(limit) || limit <= 0) {
+    throw new Error('O limite deve ser maior que zero');
+  }
+
+  const current = await getSettings(userId);
+  const next = {
+    ...current.expenseCategoryLimits,
+    [name]: limit,
+  };
+  await upsertExpenseCategoryLimits(userId, next);
+}
+
+/** Remove o limite de uma categoria. */
+export async function removeExpenseCategoryLimit(
+  userId: string,
+  category: string
+): Promise<void> {
+  const current = await getSettings(userId);
+  if (!(category in current.expenseCategoryLimits)) return;
+  const next = { ...current.expenseCategoryLimits };
+  delete next[category];
+  await upsertExpenseCategoryLimits(userId, next);
 }

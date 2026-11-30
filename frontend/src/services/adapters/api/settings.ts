@@ -82,3 +82,18 @@ export async function renameInvestmentTag(
   );
   await updateInvestmentTagInInvestments(userId, oldTag, newTag);
 }
+
+export async function setExpenseCategoryLimit(
+  _userId: string,
+  category: string,
+  limit: number
+): Promise<void> {
+  await apiClient.put('/api/settings/expense-category-limits', { category, limit });
+}
+
+export async function removeExpenseCategoryLimit(
+  _userId: string,
+  category: string
+): Promise<void> {
+  await apiClient.put('/api/settings/expense-category-limits/remove', { category });
+}

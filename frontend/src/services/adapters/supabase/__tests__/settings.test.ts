@@ -19,8 +19,10 @@ import {
   isExpenseCategoryInUse,
   isIncomeTagInUse,
   isInvestmentTagInUse,
+  removeExpenseCategoryLimit,
   renameExpenseCategory,
   renameIncomeTag,
+  setExpenseCategoryLimit,
   updateExpenseCategories,
   updateIncomeTags,
   updateInvestmentTags,
@@ -32,6 +34,7 @@ function settingsRow(overrides: Record<string, unknown> = {}) {
     expense_categories: ['Mercado', 'Lazer'],
     investment_tags: ['CDB', 'Ações'],
     payment_methods: ['Pix', 'Nubank'],
+    expense_category_limits: { Lazer: 300 },
     ...overrides,
   };
 }
@@ -109,13 +112,16 @@ describe('updateExpenseCategories', () => {
     expect(mock.getOperationsFor('finance_settings', 'update')).toHaveLength(0);
   });
 
-  it('permite remover uma categoria não utilizada', async () => {
+  it('permite remover uma categoria não utilizada e poda o limite', async () => {
     mock.enqueue({ data: settingsRow() }, { count: 0 }, UPDATE_OK);
 
     await updateExpenseCategories('user-1', ['Mercado']);
 
     const [update] = mock.getOperationsFor('finance_settings', 'update');
-    expect(update.payload).toEqual({ expense_categories: ['Mercado'] });
+    expect(update.payload).toEqual({
+      expense_categories: ['Mercado'],
+      expense_category_limits: {},
+    });
   });
 
   it('não checa uso quando nenhuma categoria é removida', async () => {
@@ -127,6 +133,7 @@ describe('updateExpenseCategories', () => {
     const [update] = mock.getOperationsFor('finance_settings', 'update');
     expect(update.payload).toEqual({
       expense_categories: ['Mercado', 'Lazer', 'Saúde'],
+      expense_category_limits: { Lazer: 300 },
     });
   });
 
@@ -144,6 +151,7 @@ describe('updateExpenseCategories', () => {
     const [update] = mock.getOperationsFor('finance_settings', 'update');
     expect(update.payload).toEqual({
       expense_categories: ['Mercado', 'Lazer', 'Saúde'],
+      expense_category_limits: { Lazer: 300 },
     });
   });
 
@@ -156,6 +164,7 @@ describe('updateExpenseCategories', () => {
     expect(insert.payload).toMatchObject({
       user_id: 'user-1',
       expense_categories: ['Mercado', 'Lazer', 'Saúde'],
+      expense_category_limits: { Lazer: 300 },
     });
   });
 });
@@ -192,7 +201,7 @@ describe('updateInvestmentTags', () => {
 });
 
 describe('rename não passa pelo guard de uso', () => {
-  it('renameExpenseCategory grava a lista e propaga o novo nome mesmo em uso', async () => {
+  it('renameExpenseCategory grava a lista, move o limite e propaga o novo nome mesmo em uso', async () => {
     mock.enqueue({ data: settingsRow() }, UPDATE_OK, {});
 
     await renameExpenseCategory('user-1', 'Lazer', 'Entretenimento');
@@ -203,6 +212,7 @@ describe('rename não passa pelo guard de uso', () => {
     const [settingsUpdate] = mock.getOperationsFor('finance_settings', 'update');
     expect(settingsUpdate.payload).toEqual({
       expense_categories: ['Mercado', 'Entretenimento'],
+      expense_category_limits: { Entretenimento: 300 },
     });
 
     const [expenseUpdate] = mock.getOperationsFor('expenses', 'update');
@@ -223,5 +233,42 @@ describe('rename não passa pelo guard de uso', () => {
     const [incomeUpdate] = mock.getOperationsFor('incomes', 'update');
     expect(incomeUpdate.payload).toEqual({ tag: 'Autônomo' });
     expect(incomeUpdate.filters).toContainEqual({ method: 'eq', args: ['tag', 'Freelance'] });
+  });
+});
+
+describe('limites de categoria (DEV-188)', () => {
+  it('getSettings mapeia expense_category_limits', async () => {
+    mock.enqueue({ data: settingsRow({ expense_category_limits: { Mercado: 800 } }) });
+
+    const settings = await getSettings('user-1');
+
+    expect(settings.expenseCategoryLimits).toEqual({ Mercado: 800 });
+  });
+
+  it('setExpenseCategoryLimit grava o mapa com o novo valor', async () => {
+    mock.enqueue({ data: settingsRow() }, UPDATE_OK);
+
+    await setExpenseCategoryLimit('user-1', 'Mercado', 800);
+
+    const [update] = mock.getOperationsFor('finance_settings', 'update');
+    expect(update.payload).toEqual({
+      expense_category_limits: { Lazer: 300, Mercado: 800 },
+    });
+  });
+
+  it('setExpenseCategoryLimit rejeita valor ≤ 0', async () => {
+    await expect(setExpenseCategoryLimit('user-1', 'Mercado', 0)).rejects.toThrow(
+      'O limite deve ser maior que zero'
+    );
+    expect(mock.getOperationsFor('finance_settings', 'update')).toHaveLength(0);
+  });
+
+  it('removeExpenseCategoryLimit remove a chave', async () => {
+    mock.enqueue({ data: settingsRow() }, UPDATE_OK);
+
+    await removeExpenseCategoryLimit('user-1', 'Lazer');
+
+    const [update] = mock.getOperationsFor('finance_settings', 'update');
+    expect(update.payload).toEqual({ expense_category_limits: {} });
   });
 });

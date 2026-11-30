@@ -1,5 +1,5 @@
 import { useState, useMemo, ReactNode, useEffect, useRef, memo } from 'react';
-import { Plus, Pencil, Trash2, TrendingDown, Receipt, Repeat, CreditCard, AlertTriangle, List, LayoutGrid, ArrowUpDown, Settings, Check, Loader2, Banknote, Landmark, FileText, CircleDollarSign, ChevronDown, ChevronUp, FileSpreadsheet } from 'lucide-react';
+import { Plus, Pencil, Trash2, TrendingDown, Receipt, Repeat, CreditCard, AlertTriangle, List, LayoutGrid, ArrowUpDown, Settings, Check, Loader2, Banknote, Landmark, FileText, CircleDollarSign, ChevronDown, ChevronUp, FileSpreadsheet, Target } from 'lucide-react';
 import { ImportExpensesCsvDialog } from '@/components/ImportExpensesCsvDialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -57,6 +57,7 @@ import { SummaryPieChart } from '@/components/SummaryPieChart';
 import { SectionAddItemButton } from '@/components/SectionAddItemButton';
 import { comparePendingThenDate } from '@/utils/business/recordSort';
 import { getExpenseCreditCard } from '@/utils/business/creditCards';
+import { computeCategoryLimitProgress } from '@/utils/business/categoryLimitProgress';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { showSelectionHintIfNeeded } from '@/utils/selectionHint';
 import { toast } from 'sonner';
@@ -84,6 +85,9 @@ interface ExpenseSectionProps {
   onAddCategory: (category: string) => Promise<void> | void;
   onUpdateCategory: (oldCategory: string, newCategory: string) => Promise<void> | void;
   onDeleteCategory: (category: string) => Promise<void> | void;
+  expenseCategoryLimits?: Record<string, number>;
+  onSetCategoryLimit?: (category: string, limit: number) => Promise<void> | void;
+  onRemoveCategoryLimit?: (category: string) => Promise<void> | void;
   selectedIds?: Set<string>;
   onSelectionChange?: (ids: Set<string>) => void;
   /** Abre o dialog de novo gasto (controlado externamente) */
@@ -677,42 +681,82 @@ const CategorySummaryItem = ({
   total,
   groupTotal,
   shouldAnimate,
+  categoryLimit,
+  onEditLimit,
 }: {
   category: string;
   total: number;
   groupTotal: number;
   shouldAnimate: boolean;
+  categoryLimit?: number;
+  onEditLimit?: () => void;
 }) => {
-  const percentage = groupTotal > 0 ? (total / groupTotal) * 100 : 0;
-  
+  const shareOfTotal = groupTotal > 0 ? (total / groupTotal) * 100 : 0;
+  const progress = computeCategoryLimitProgress(total, categoryLimit);
+  const barPercent = progress.hasLimit
+    ? Math.min(progress.ratio * 100, 100)
+    : shareOfTotal;
+  const barOver = progress.hasLimit && progress.over;
+
   return (
-    <div className="relative flex items-center justify-between py-1.5 px-3 rounded-md bg-muted/30 overflow-hidden">
-      {/* Progress bar background */}
+    <div className="relative flex items-center justify-between py-1.5 px-3 rounded-md bg-muted/30 overflow-hidden gap-2">
       <div
-        className={`absolute inset-y-0 left-0 bg-expense-light rounded-md ${
-          shouldAnimate ? 'progress-bar-animate' : 'transition-all duration-300'
-        }`}
-        style={{ 
-          width: shouldAnimate ? undefined : `${percentage}%`,
-          '--progress-width': `${percentage}%`
+        className={`absolute inset-y-0 left-0 rounded-md ${
+          barOver ? 'bg-expense/40' : 'bg-expense-light'
+        } ${shouldAnimate ? 'progress-bar-animate' : 'transition-all duration-300'}`}
+        style={{
+          width: shouldAnimate ? undefined : `${barPercent}%`,
+          '--progress-width': `${barPercent}%`,
         } as React.CSSProperties & { '--progress-width'?: string }}
       />
-      
-      {/* Content */}
-      <div className="relative flex items-center justify-between w-full z-10">
-        <Badge
-          variant="secondary"
-          className="text-xs rounded-md px-2 py-0.5 bg-transparent text-expense border-0 cursor-default"
-        >
-          {category}
-        </Badge>
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground font-medium">
-            {percentage.toFixed(1)}%
-          </span>
+
+      <div className="relative flex items-center justify-between w-full z-10 min-w-0 gap-2">
+        <div className="min-w-0">
+          <Badge
+            variant="secondary"
+            className="text-xs rounded-md px-2 py-0.5 bg-transparent text-expense border-0 cursor-default"
+          >
+            {category}
+          </Badge>
+          {progress.hasLimit && progress.limit != null && (
+            <p
+              className={cn(
+                'text-[11px] mt-0.5 pl-0.5',
+                progress.over ? 'text-expense font-medium' : 'text-muted-foreground'
+              )}
+            >
+              {progress.over
+                ? `Estourou ${formatCurrency(progress.overAmount)} de ${formatCurrency(progress.limit)}`
+                : `${formatCurrency(total)} de ${formatCurrency(progress.limit)}`}
+            </p>
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {!progress.hasLimit && (
+            <span className="text-xs text-muted-foreground font-medium">
+              {shareOfTotal.toFixed(1)}%
+            </span>
+          )}
           <span className="font-bold whitespace-nowrap text-sm text-expense">
             {formatCurrency(total)}
           </span>
+          {onEditLimit && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="h-7 w-7 text-muted-foreground hover:text-expense"
+              onClick={onEditLimit}
+              aria-label={
+                progress.hasLimit
+                  ? `Editar limite de ${category}`
+                  : `Definir limite de ${category}`
+              }
+              title={progress.hasLimit ? 'Editar limite' : 'Definir limite'}
+            >
+              <Target className="h-3.5 w-3.5" />
+            </Button>
+          )}
         </div>
       </div>
     </div>
@@ -815,6 +859,9 @@ const ExpenseSectionComponent = ({
   onAddCategory,
   onUpdateCategory,
   onDeleteCategory,
+  expenseCategoryLimits = {},
+  onSetCategoryLimit,
+  onRemoveCategoryLimit,
   selectedIds = new Set(),
   onSelectionChange,
   openAddDialog,
@@ -868,6 +915,10 @@ const ExpenseSectionComponent = ({
   const [editingCategoryValue, setEditingCategoryValue] = useState('');
   const [isCategoryLoading, setIsCategoryLoading] = useState(false);
   const [shouldAnimate, setShouldAnimate] = useState(false);
+  const [limitDialogCategory, setLimitDialogCategory] = useState<string | null>(null);
+  const [limitDialogValue, setLimitDialogValue] = useState('');
+  const [limitDialogError, setLimitDialogError] = useState<string | null>(null);
+  const [limitDialogSaving, setLimitDialogSaving] = useState(false);
 
   const INITIAL_ITEMS_LIMIT = 10;
   const [showAllFixed, setShowAllFixed] = useState(false);
@@ -1357,6 +1408,47 @@ const ExpenseSectionComponent = ({
     );
   };
 
+  const openLimitDialog = (category: string) => {
+    const existing = expenseCategoryLimits[category];
+    setLimitDialogCategory(category);
+    setLimitDialogValue(
+      existing != null && existing > 0 ? formatValueForInput(existing) : ''
+    );
+    setLimitDialogError(null);
+  };
+
+  const handleSaveCategoryLimit = async () => {
+    if (!limitDialogCategory || !onSetCategoryLimit) return;
+    const amount = parseCurrencyToNumber(limitDialogValue);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setLimitDialogError('O limite deve ser maior que zero');
+      return;
+    }
+    setLimitDialogSaving(true);
+    setLimitDialogError(null);
+    try {
+      await onSetCategoryLimit(limitDialogCategory, amount);
+      setLimitDialogCategory(null);
+    } catch {
+      // toast já tratado no hook
+    } finally {
+      setLimitDialogSaving(false);
+    }
+  };
+
+  const handleRemoveCategoryLimit = async () => {
+    if (!limitDialogCategory || !onRemoveCategoryLimit) return;
+    setLimitDialogSaving(true);
+    try {
+      await onRemoveCategoryLimit(limitDialogCategory);
+      setLimitDialogCategory(null);
+    } catch {
+      // toast já tratado no hook
+    } finally {
+      setLimitDialogSaving(false);
+    }
+  };
+
   const SummaryGroup = ({
     title,
     icon: Icon,
@@ -1392,6 +1484,10 @@ const ExpenseSectionComponent = ({
                 total={total}
                 groupTotal={groupTotal}
                 shouldAnimate={shouldAnimate}
+                categoryLimit={expenseCategoryLimits[category]}
+                onEditLimit={
+                  onSetCategoryLimit ? () => openLimitDialog(category) : undefined
+                }
               />
             ))}
           </div>
@@ -1899,6 +1995,86 @@ const ExpenseSectionComponent = ({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog
+        open={!!limitDialogCategory}
+        onOpenChange={(open) => {
+          if (!open) {
+            setLimitDialogCategory(null);
+            setLimitDialogError(null);
+          }
+        }}
+      >
+        <DialogContent className="rounded-lg sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Limite de categoria
+              {limitDialogCategory ? ` — ${limitDialogCategory}` : ''}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              Teto mensal opcional. Não bloqueia lançamentos — só aparece no Resumo para
+              acompanhar o gasto.
+            </p>
+            <div>
+              <Label htmlFor="category-limit-input" className="text-sm mb-1.5 block">
+                Valor do limite
+              </Label>
+              <CurrencyInput
+                id="category-limit-input"
+                value={limitDialogValue}
+                onValueChange={(v) => {
+                  setLimitDialogValue(v);
+                  if (limitDialogError) setLimitDialogError(null);
+                }}
+              />
+              {limitDialogError && (
+                <p className="text-sm text-expense mt-1.5">{limitDialogError}</p>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2 justify-end pt-1">
+              {limitDialogCategory &&
+                expenseCategoryLimits[limitDialogCategory] != null &&
+                onRemoveCategoryLimit && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="rounded-md"
+                    disabled={limitDialogSaving}
+                    onClick={handleRemoveCategoryLimit}
+                  >
+                    Remover limite
+                  </Button>
+                )}
+              <Button
+                type="button"
+                variant="ghost"
+                className="rounded-md"
+                disabled={limitDialogSaving}
+                onClick={() => setLimitDialogCategory(null)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                className="rounded-md bg-expense text-white hover:bg-expense/90"
+                disabled={limitDialogSaving || !onSetCategoryLimit}
+                onClick={handleSaveCategoryLimit}
+              >
+                {limitDialogSaving ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin mr-1.5" />
+                    Salvando
+                  </>
+                ) : (
+                  'Salvar'
+                )}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

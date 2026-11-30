@@ -58,6 +58,9 @@ interface MonthRecordsSectionProps {
   addExpenseCategory: (category: string) => Promise<void> | void;
   updateExpenseCategory: (oldCategory: string, newCategory: string) => Promise<void> | void;
   deleteExpenseCategory: (category: string) => Promise<void> | void;
+  expenseCategoryLimits?: Record<string, number>;
+  setExpenseCategoryLimit?: (category: string, limit: number) => Promise<void> | void;
+  removeExpenseCategoryLimit?: (category: string) => Promise<void> | void;
   addInvestmentTag: (tag: string) => void;
   updateInvestmentTag: (oldTag: string, newTag: string) => void;
   deleteInvestmentTag: (tag: string) => void;
@@ -121,6 +124,9 @@ export const MonthRecordsSection = ({
   addExpenseCategory,
   updateExpenseCategory,
   deleteExpenseCategory,
+  expenseCategoryLimits = {},
+  setExpenseCategoryLimit,
+  removeExpenseCategoryLimit,
   addInvestmentTag,
   updateInvestmentTag,
   deleteInvestmentTag,
@@ -252,6 +258,9 @@ export const MonthRecordsSection = ({
                 onAddCategory={addExpenseCategory}
                 onUpdateCategory={updateExpenseCategory}
                 onDeleteCategory={deleteExpenseCategory}
+                expenseCategoryLimits={expenseCategoryLimits}
+                onSetCategoryLimit={setExpenseCategoryLimit}
+                onRemoveCategoryLimit={removeExpenseCategoryLimit}
                 selectedIds={selectedExpenseIds}
                 onSelectionChange={onExpenseSelectionChange}
                 expenseDraft={expenseDraft}

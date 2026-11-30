@@ -176,6 +176,7 @@ export type Database = {
         Row: {
           created_at: string
           expense_categories: string[]
+          expense_category_limits: Json
           id: string
           income_tags: string[]
           investment_tags: string[]
@@ -186,6 +187,7 @@ export type Database = {
         Insert: {
           created_at?: string
           expense_categories?: string[]
+          expense_category_limits?: Json
           id?: string
           income_tags?: string[]
           investment_tags?: string[]
@@ -196,6 +198,7 @@ export type Database = {
         Update: {
           created_at?: string
           expense_categories?: string[]
+          expense_category_limits?: Json
           id?: string
           income_tags?: string[]
           investment_tags?: string[]

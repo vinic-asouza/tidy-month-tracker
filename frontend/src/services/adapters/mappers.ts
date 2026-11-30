@@ -8,6 +8,7 @@ import type {
   WishItem,
 } from '@/types/domain';
 import type { Database } from '@/integrations/supabase/types';
+import { normalizeExpenseCategoryLimits } from '@/utils/business/categoryLimitProgress';
 
 type IncomeRow = Database['public']['Tables']['incomes']['Row'];
 type ExpenseRow = Database['public']['Tables']['expenses']['Row'];
@@ -81,6 +82,7 @@ export function toFinanceSettings(row: FinanceSettingsRow): FinanceSettings {
     expenseCategories: row.expense_categories,
     investmentTags: row.investment_tags,
     paymentMethods: row.payment_methods,
+    expenseCategoryLimits: normalizeExpenseCategoryLimits(row.expense_category_limits),
   };
 }
 

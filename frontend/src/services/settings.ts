@@ -71,3 +71,18 @@ export async function renameInvestmentTag(
 ): Promise<void> {
   return settingsAdapter().renameInvestmentTag(userId, oldTag, newTag);
 }
+
+export async function setExpenseCategoryLimit(
+  userId: string,
+  category: string,
+  limit: number
+): Promise<void> {
+  return settingsAdapter().setExpenseCategoryLimit(userId, category, limit);
+}
+
+export async function removeExpenseCategoryLimit(
+  userId: string,
+  category: string
+): Promise<void> {
+  return settingsAdapter().removeExpenseCategoryLimit(userId, category);
+}

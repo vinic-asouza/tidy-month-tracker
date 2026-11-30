@@ -75,6 +75,8 @@ export interface FinanceSettings {
   expenseCategories: string[];
   investmentTags: string[];
   paymentMethods: string[];
+  /** Limites mensais opcionais por categoria (DEV-188). Chave = nome; valor > 0. */
+  expenseCategoryLimits: Record<string, number>;
 }
 
 export type WishUrgency = 'low' | 'medium' | 'high';

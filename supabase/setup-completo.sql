@@ -131,6 +131,8 @@ CREATE TABLE IF NOT EXISTS public.finance_settings (
   payment_methods TEXT[] NOT NULL DEFAULT ARRAY[
     'Dinheiro', 'Pix', 'Débito', 'Boleto'
   ],
+  -- DEV-188: mapa categoria → limite mensal (R$)
+  expense_category_limits JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
   updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
 );

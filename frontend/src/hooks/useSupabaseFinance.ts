@@ -62,6 +62,7 @@ export const useSupabaseFinance = (options: UseSupabaseFinanceOptions = {}) => {
     expenseCategories: DEFAULT_EXPENSE_CATEGORIES,
     investmentTags: DEFAULT_INVESTMENT_TAGS,
     paymentMethods: DEFAULT_PAYMENT_METHODS,
+    expenseCategoryLimits: {},
   });
 
   const currentYear = parseInt(currentMonth.split('-')[0], 10);
@@ -1024,7 +1025,18 @@ export const useSupabaseFinance = (options: UseSupabaseFinanceOptions = {}) => {
           queryKey: financialRuleKeys.detail(user.id),
         });
         await settingsService.renameExpenseCategory(user.id, oldCategory, newCategory);
-        setSettings((prev) => ({ ...prev, expenseCategories: newCategories }));
+        setSettings((prev) => {
+          const limits = { ...prev.expenseCategoryLimits };
+          if (oldCategory in limits) {
+            limits[newCategory] = limits[oldCategory];
+            delete limits[oldCategory];
+          }
+          return {
+            ...prev,
+            expenseCategories: newCategories,
+            expenseCategoryLimits: limits,
+          };
+        });
         setMonthBundle((prev) => ({
           ...prev,
           expenses: prev.expenses.map((expense) =>
@@ -1048,7 +1060,15 @@ export const useSupabaseFinance = (options: UseSupabaseFinanceOptions = {}) => {
       );
       try {
         await settingsService.updateExpenseCategories(user.id, newCategories);
-        setSettings((prev) => ({ ...prev, expenseCategories: newCategories }));
+        setSettings((prev) => {
+          const limits = { ...prev.expenseCategoryLimits };
+          delete limits[category];
+          return {
+            ...prev,
+            expenseCategories: newCategories,
+            expenseCategoryLimits: limits,
+          };
+        });
       } catch (error) {
         const message =
           error instanceof Error
@@ -1059,6 +1079,48 @@ export const useSupabaseFinance = (options: UseSupabaseFinanceOptions = {}) => {
       }
     },
     [user, settings.expenseCategories]
+  );
+
+  const setExpenseCategoryLimit = useCallback(
+    async (category: string, limit: number) => {
+      if (!user) return;
+      try {
+        await settingsService.setExpenseCategoryLimit(user.id, category, limit);
+        setSettings((prev) => ({
+          ...prev,
+          expenseCategoryLimits: {
+            ...prev.expenseCategoryLimits,
+            [category]: limit,
+          },
+        }));
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : 'Erro ao salvar limite de categoria';
+        toast.error(message);
+        throw error;
+      }
+    },
+    [user]
+  );
+
+  const removeExpenseCategoryLimit = useCallback(
+    async (category: string) => {
+      if (!user) return;
+      try {
+        await settingsService.removeExpenseCategoryLimit(user.id, category);
+        setSettings((prev) => {
+          const limits = { ...prev.expenseCategoryLimits };
+          delete limits[category];
+          return { ...prev, expenseCategoryLimits: limits };
+        });
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : 'Erro ao remover limite de categoria';
+        toast.error(message);
+        throw error;
+      }
+    },
+    [user]
   );
 
   const payCardInvoice = useCallback(
@@ -1192,6 +1254,8 @@ export const useSupabaseFinance = (options: UseSupabaseFinanceOptions = {}) => {
     addExpenseCategory,
     updateExpenseCategory,
     deleteExpenseCategory,
+    setExpenseCategoryLimit,
+    removeExpenseCategoryLimit,
     addIncomeTag,
     updateIncomeTag,
     deleteIncomeTag,
