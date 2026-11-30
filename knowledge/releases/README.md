@@ -16,6 +16,7 @@ Release notes **permanentes** de uma versão enviada. Não são changelog de Iss
 
 | Versão | Data | Status | Arquivo |
 | --- | --- | --- | --- |
+| v0.21.0 | 2026-11-30 | Draft (DEV-192) | [v0.21.0-2026-11-30.md](./v0.21.0-2026-11-30.md) |
 | v0.20.0 | 2026-11-30 | Draft (DEV-188) | [v0.20.0-2026-11-30.md](./v0.20.0-2026-11-30.md) |
 | v0.19.0 | 2026-11-11 | Draft (DEV-187) | [v0.19.0-2026-11-11.md](./v0.19.0-2026-11-11.md) |
 | v0.18.1 | 2026-11-11 | Draft (DEV-149) | [v0.18.1-2026-11-11.md](./v0.18.1-2026-11-11.md) |
