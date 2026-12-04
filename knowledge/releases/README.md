@@ -1,7 +1,7 @@
 ---
 type: index
 secao: releases
-ultima_atualizacao: 2026-11-30
+ultima_atualizacao: 2026-12-04
 ---
 
 # Releases
@@ -16,6 +16,7 @@ Release notes **permanentes** de uma versão enviada. Não são changelog de Iss
 
 | Versão | Data | Status | Arquivo |
 | --- | --- | --- | --- |
+| v0.22.0 | 2026-12-04 | Draft | [v0.22.0-2026-12-04.md](./v0.22.0-2026-12-04.md) |
 | v0.21.0 | 2026-11-30 | Publicado | [v0.21.0-2026-11-30.md](./v0.21.0-2026-11-30.md) |
 | v0.20.0 | 2026-11-30 | Publicado | [v0.20.0-2026-11-30.md](./v0.20.0-2026-11-30.md) |
 | v0.19.0 | 2026-11-11 | Publicado | [v0.19.0-2026-11-11.md](./v0.19.0-2026-11-11.md) |
