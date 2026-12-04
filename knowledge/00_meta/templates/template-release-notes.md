@@ -1,12 +1,14 @@
 ---
 type: template-permanente
 destino: knowledge/releases/
-ultima_atualizacao: 2026-08-17
+versao: "2.0.0"
+ultima_atualizacao: 2026-12-04
 ---
 
 # Template — Release Notes
 
 > Artefato **permanente** (não é histórico de uma Issue).  
+> Uma nota por PR para a branch de produção (workflow §11.4).  
 > Salvar em: `knowledge/releases/[VERSAO]-[DATA].md`  
 > Ex.: `knowledge/releases/v1.2.3-2026-07-14.md`  
 > Issues da release: referencie IDs Linear; o detalhe operacional continua no Linear.

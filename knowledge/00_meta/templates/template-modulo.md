@@ -128,7 +128,7 @@ _Descreva a interface real: REST, GraphQL, tRPC, filas, CLI, etc. Auth e autoriz
 
 Principais regras implementadas neste módulo. Detalhamento em:
 
-**→** [`../02_regras-de-negocio/regras-por-modulo/`](../02_regras-de-negocio/regras-por-modulo/)
+**→** [[02_regras-de-negocio/regras-por-modulo/[modulo]]]
 
 | ID | Regra | Onde está no código |
 | --- | --- | --- |
@@ -145,11 +145,11 @@ Principais regras implementadas neste módulo. Detalhamento em:
 
 ### Módulos internos consumidos
 
-- [`../04_modulos/`](../04_modulos/)
+- [[04_modulos/[outro-modulo]]]
 
 ### Serviços / integrações externas
 
-- [`../06_integracoes/`](../06_integracoes/)
+- [[06_integracoes/[servico]]]
 
 ### Utils / middlewares / libs compartilhados
 

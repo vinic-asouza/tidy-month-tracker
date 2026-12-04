@@ -2,7 +2,8 @@
 type: template-linear
 agente: QA Analyst
 destino: Issue Linear via MCP
-ultima_atualizacao: 2026-08-17
+versao: "2.0.0"
+ultima_atualizacao: 2026-12-04
 ---
 
 # Template — Relatório de QA (Linear)
@@ -54,6 +55,12 @@ _Resultado geral: aprovado / aprovado com ressalvas / reprovado._
 | --- | --- | --- |
 | | | Sim / Não |
 
+### Correções obrigatórias
+- [nenhuma / listar]
+
+### Sugestões opcionais
+- [nenhuma / listar]
+
 ### Regressão
 - Fluxos críticos considerados:
 - 
@@ -69,7 +76,7 @@ Document · ou retorno aos Engineers (In Progress)
 
 ## Handoff
 **Status:** concluído | requer ajustes | bloqueado
-**Próximo agente recomendado:** Technical Writer / Backend Engineer / Frontend Engineer
+**Próximo agente recomendado:** Technical Writer / User Docs Writer (se ativo) / Backend Engineer / Frontend Engineer
 **Motivo:**
 **Pontos de atenção:**
 - 
