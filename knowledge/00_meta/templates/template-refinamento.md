@@ -2,7 +2,8 @@
 type: template-linear
 agente: Product Analyst
 destino: Issue Linear via MCP
-ultima_atualizacao: 2026-08-17
+versao: "2.0.0"
+ultima_atualizacao: 2026-12-04
 ---
 
 # Template — Refinamento de Produto (Linear)
@@ -49,6 +50,13 @@ Consulte: `knowledge/02_regras-de-negocio/`
 
 Consulte: `knowledge/01_produto/personas-e-usuarios.md`
 
+### Impacto visual (UX/UI) _(somente se `roles.ux_ui`)_
+**Classificação:** nenhum | menor | maior
+**Justificativa:** _O que o usuário vê mudar, ou por que nada visível muda._
+**Próximo:** UX/UI Designer | Software Architect
+
+Heurística: workflow §8.3. `nenhum` = API/job/infra/docs/refactor/bugfix que só restaura. `menor` = parte de componente, campo/botão/copy em tela existente. `maior` = tela, seção ou componente grande, IA, jornada.
+
 ### Dependências de Produto
 - Issues Linear relacionadas:
 - 
@@ -63,11 +71,12 @@ Consulte: `knowledge/01_produto/personas-e-usuarios.md`
 _(Bloqueantes devem estar resolvidas antes de Todo.)_
 
 ### Próximo Passo
-Software Architect — Análise Técnica
+_(se `roles.ux_ui`:)_ UX/UI Designer (se menor/maior) · Software Architect (se nenhum)  
+_(senão:)_ Software Architect — Análise Técnica
 
 ## Handoff
 **Status:** concluído | requer ajustes | bloqueado
-**Próximo agente recomendado:** Software Architect
+**Próximo agente recomendado:** _(se `roles.ux_ui`:)_ UX/UI Designer | Software Architect · _(senão:)_ Software Architect
 **Motivo:**
 **Pontos de atenção:**
 - 

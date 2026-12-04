@@ -1,0 +1,31 @@
+ledger_flow_version: "2.0.0"
+kb_path: knowledge
+index_name: README.md
+linear:
+  team: DEV
+  project: Finto
+  statuses: [Backlog, Todo, In Progress, Review, Document, Done]
+roles:
+  ux_ui: false
+  user_docs: false
+user_docs:
+  provider: folder
+  path: knowledge/08_usabilidade
+  repo: ""
+pipeline_mode: continuous
+decision_policy: assumed
+review_loop_max: 2
+commit_per_step: true
+git_policy_file: knowledge/05_padroes/padroes-de-git.md
+pr:
+  open_at: In Progress
+  base_policy: file
+merge_requires_confirmation: true
+releases:
+  enabled: true
+  per: pr
+  path: knowledge/releases
+  versioning: semver
+deploy:
+  automatic: false
+  provider: ""

@@ -1,17 +1,11 @@
 ---
-description: "Ledger Flow: execução contínua ponta a ponta até Done; Linear é fonte de verdade; knowledge/ só KB permanente; handoff automático entre papéis; chat só em Done (resumo+PR) ou Gate de Emergência. Aplica-se a toda sessão."
+description: "Ledger Flow: Linear é fonte de verdade; execução contínua até Done; chat em silêncio exceto Gate de Emergência e Done. Aplica-se a toda sessão."
 alwaysApply: true
 ---
 
 # Ledger Flow — Workflow (sempre ativo)
 
-Antes de atuar sobre uma Issue ou demanda **deste projeto**, leia e siga:
-
-- `knowledge/00_meta/linear-cursor-workflow.md`
-- `knowledge/00_meta/mapa-de-agentes.md`
-- `knowledge/README.md`
-
-Não assuma nome, domínio, stack ou tenants de outro produto. Use a KB e o código do repositório atual.
+Antes de atuar, leia (se existirem): `ledger-flow.yml`; `knowledge/00_meta/linear-cursor-workflow.md`; `knowledge/00_meta/mapa-de-agentes.md`; `knowledge/README.md`. Se o yml definir outro `kb_path` ou `index_name`, leia todo `knowledge/…` como `<kb_path>/…` e todo índice `README.md` de pasta como `<index_name>` (T1).
 
 ## Fonte de verdade
 
@@ -20,47 +14,52 @@ Não assuma nome, domínio, stack ou tenants de outro produto. Use a KB e o cód
 | Status e histórico da Issue | **Linear** (MCP) |
 | Código | Git |
 | Conhecimento permanente | `knowledge/` |
-
-## Execução contínua (padrão)
-
-Quando o usuário pedir executar/rodar/desenvolver/processar uma Issue:
-
-1. Orquestrar **todas** as etapas até `Done` na mesma sessão, sem pedir confirmação entre papéis.
-2. Pipeline: PA → SA → Backend (se houver) → Frontend (se houver) → Tech Lead → QA → (loop automático se correções obrigatórias) → Technical Writer → Done.
-3. Mover status Linear automaticamente quando os critérios do workflow §16 forem cumpridos.
-4. Skip inteligente de Backend/Frontend conforme escopo do SA.
-5. Criar/atualizar PR durante a execução; **nunca** mergear sem confirmação explícita pós-Done.
-6. **Silêncio no chat** durante o pipeline — progresso e decisões vão no Linear.
-7. Em `Done`, retornar no chat: resumo do que foi feito + URL da PR + pedir validação manual **ou** confirmação se deseja os merges.
-
-Modo pontual (exceção): se o usuário pedir só um papel, execute só esse papel.
+| Docs de usuário | `user_docs` (só se `roles.user_docs`) |
 
 ## Regras absolutas
 
-1. Com Issue associada: **ler e atualizar no Linear via MCP** — não depender só do chat.
-2. **Nunca** criar arquivos temporários por Issue (`refinamento-*`, `qa-report-*`, `analise-tecnica-*`, pastas `knowledge/refinamentos/`, etc.).
-3. Atualizar `knowledge/` **somente** quando houver mudança permanente (produto, regra, arquitetura, módulo, integração, padrão, ADR ou release notes).
-4. Em execução contínua: ao concluir uma etapa, **assumir o próximo papel imediatamente** (carregar o MDC correspondente).
-5. Mover status Linear quando os critérios do workflow §16 forem cumpridos (execução contínua autoriza as transições até Done).
-6. **Decisões (workflow §15.1):** preferir **Decisão Assumida** (KB/código/padrões → registrar no Linear → continuar). **Gate de Emergência** (perguntar no chat) só se for impossível avançar com segurança. Não pausar por ambiguidade comum.
-7. **Status em Document:** a Issue **permanece em `Document`** durante o Technical Writer. É proibido regredir para `In Progress`. Em `save_issue`, omitir `state` (exceto restaurar `Document` ou concluir para `Done`); nunca usar tipo genérico `started`. Se detectar regressão (ex.: automação Git/PR), restaurar `Document` imediatamente (workflow §11.1).
-8. **KB do projeto atual:** a árvore `knowledge/01_produto/` … `knowledge/07_decisoes-tecnicas/` é convenção do Ledger Flow. Consulte o que existir neste repositório. Não invente produto, regras ou stack se o arquivo ainda não existir.
-9. **Time Linear:** neste produto o fluxo usa **somente** o time **Development**. Não usar Marketing. Em `save_issue` / `list_issues`, identifique o time Development. Nunca `state: started` genérico.
-10. **Merge:** proibido sem confirmação explícita do usuário no chat após Done.
+1. Com Issue associada: ler e atualizar no Linear via MCP.
+2. Nunca criar arquivos temporários por Issue em `knowledge/` (nem `refinamento-*`, `qa-report-*`, etc.).
+3. KB e docs de usuário só mudam com impacto permanente técnico ou de usabilidade. Em Document, avaliar é obrigatório; escrever não é (§15.5).
+4. Não pular papel com escopo. Pares da mesma etapa rodam na mesma sessão. Opcionais só se ativos no yml.
+5. Deploy nunca é automático. Done e merge não autorizam deploy (§14).
+6. Execução contínua (§15.2): um comando inicia/retoma até Done. Chat em silêncio até Done, exceto Gate de Emergência.
+7. Decisões (§15.1): seguir `decision_policy` do yml; padrão `assumed`.
+8. Status × GitHub (§15.6): primeiro PR em `In Progress`; reler e restaurar o nome exato do status; nunca `state: "started"`.
+9. Commit por passo (§15.4) quando `commit_per_step` estiver ativo.
+10. Fechamento em Done (§15.3): resumo + PR; merge só com "sim" inequívoco.
+11. Base do PR (§15.7): vem do `git_policy_file` do projeto.
+12. Review (§10.3): TL com obrigatórios devolve aos Engineers antes do QA; QA com obrigatórios devolve aos Engineers. Voltas somam até `review_loop_max`. Acima: Gate de Emergência.
+13. Quem move status é o orquestrador; os papéis fazem handoff.
+14. Não assumir nome, domínio, stack ou tenants de outro produto. A árvore `knowledge/01_produto/`…`07_decisoes-tecnicas/` é convenção do Ledger Flow.
+15. Linear: usar somente `linear.team` e `linear.project` do yml; nunca outro time do workspace.
+16. Agentes de sessão de produto não alteram, não commitam e não abrem PR no repositório `ledger-flow`. A versão em uso é a de `ledger_flow_version`.
+
+## Orquestração (sem papel explícito)
+
+Sem agente nomeado, leia o status e retome até Done:
+
+| Status | Ação |
+| --- | --- |
+| `Backlog` | Mover → `Todo`; PA → UX/UI (se `roles.ux_ui` e §8.3) → SA → `In Progress` → … → Done |
+| `Todo` não refinada | PA → UX/UI (se ativo) → SA; sem Gate: → `In Progress`; com Gate: manter `Todo` |
+| `Todo` já refinada | → `In Progress` |
+| `In Progress` | BE/FE (escopo) → commit/push/PR/restaurar → `Review` |
+| `Review` | TL: sem obrigatórios → QA; com obrigatórios → Engineers (conta em `review_loop_max`). QA: limpo → `Document`; obrigatórios → Engineers → TL → QA |
+| `Document` | TW (+ §11.4 se PR → produção) → user-docs (se ativo) → `Done` |
+| `Done` | Fechamento §15.3; merge só com "sim"; deploy só com pedido explícito |
+
+Pedido com papel explícito: executar o papel; se a Issue estiver em Backlog e o papel for PA, mover para `Todo`. Modo pontual (só aquele papel): resumir no chat. **Não** emitir aviso de etapa concluída no pipeline. Gate de UX/UI: §8.3 (se `roles.ux_ui`).
 
 ## Formato mínimo na Issue
 
-Toda atuação em Issue termina com seção estruturada + handoff:
-
 ```markdown
 ## [Agente] — [Tipo]
-
 ### Resumo
 ### Decisões / Recomendações
 ### Critérios / Checklist
 ### Riscos / Pontos de Atenção
 ### Próximo Passo
-
 ## Handoff
 **Status:** concluído | requer ajustes | bloqueado
 **Próximo agente recomendado:** …
@@ -75,12 +74,14 @@ Templates: `knowledge/00_meta/templates/`.
 
 | Situação | Regra |
 | --- | --- |
-| Refinar produto | `.cursor/rules/product-analyst.mdc` |
-| Análise técnica | `.cursor/rules/software-architect.mdc` |
-| Implementar API/backend | `.cursor/rules/backend-engineer.mdc` |
-| Implementar UI | `.cursor/rules/frontend-engineer.mdc` |
-| Code review (status Review) | `.cursor/rules/tech-lead.mdc` |
-| QA (status Review) | `.cursor/rules/qa-analyst.mdc` |
-| Docs internas (status Document, antes de Done) | `.cursor/rules/technical-writer.mdc` |
+| Refinar produto | `product-analyst.mdc` |
+| Spec / UX/UI (se `roles.ux_ui`) | `ux-ui-designer.mdc` |
+| Análise técnica | `software-architect.mdc` |
+| API/backend | `backend-engineer.mdc` |
+| UI | `frontend-engineer.mdc` |
+| Code review | `tech-lead.mdc` |
+| QA | `qa-analyst.mdc` |
+| Docs internas | `technical-writer.mdc` |
+| Docs de usuário (se `roles.user_docs`) | `user-docs-writer.mdc` |
 
-Se houver conflito entre um MDC de papel e o Ledger Flow, **priorize o Ledger Flow**.
+Se houver conflito entre um MDC de papel e o Ledger Flow, priorize o Ledger Flow. Gate de UX/UI: §8.3. Execução contínua: §15.2.

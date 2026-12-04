@@ -2,13 +2,14 @@
 type: template-linear
 agente: Software Architect
 destino: Issue Linear via MCP
-ultima_atualizacao: 2026-08-17
+versao: "2.0.0"
+ultima_atualizacao: 2026-12-04
 ---
 
 # Template — Análise Técnica / Arquitetura da Issue (Linear)
 
 > **Não salve este conteúdo como arquivo no repositório.**  
-> Publique na **Issue do Linear** após o refinamento do Product Analyst.  
+> Publique na **Issue do Linear** após o refinamento do Product Analyst **e**, se `roles.ux_ui`, após a spec ou o skip do UX/UI Designer quando o Gate §8.3 exigir.  
 > Stack de referência: a documentada em `knowledge/03_arquitetura/` **deste** projeto.
 
 ```markdown
@@ -39,6 +40,7 @@ _2–3 frases: abordagem escolhida e por que é adequada._
 | | | | |
 
 ### Frontend / UX (se aplicável)
+- Spec de UX/UI lida: sim (menor/maior) / skip / N/A (nenhum) _(se `roles.ux_ui`; senão N/A)_
 - Rotas / telas / estados:
 
 ### Integrações (se aplicável)
@@ -62,11 +64,12 @@ _2–3 frases: abordagem escolhida e por que é adequada._
 ### Critérios para Todo
 - [ ] Abordagem clara
 - [ ] Escopo técnico alinhado ao de produto
+- [ ] UX/UI tratado (spec, skip ou N/A — §8.3) _(se `roles.ux_ui`)_
 - [ ] Sem perguntas bloqueantes
 - [ ] Dependências registradas
 
 ### Próximo Passo
-Todo → In Progress (automático em execução contínua) · Backend/Frontend Engineer
+Mover para Todo (se autorizado) · Backend/Frontend Engineer
 
 ## Handoff
 **Status:** concluído | requer ajustes | bloqueado
