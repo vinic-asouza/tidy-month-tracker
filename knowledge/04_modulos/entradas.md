@@ -132,7 +132,7 @@ const RESGATE_INCOME_TAG = 'Resgate de investimentos';
 | `RESGATE_INCOME_TAG` | `'Resgate de investimentos'` |
 | `DEFAULT_INCOME_TAGS` | Salário, Benefício, Extra, Bonificação, Pagamento de terceiros, Freelance, Resgate de investimentos, Rendimentos, Presente, Outros |
 
-`isResgateIncome`: `tag === RESGATE_INCOME_TAG`. Usado só para tirar essas entradas da renda **planejada** (RN-G03); não bloqueia edição.
+`isResgateIncome`: `tag === RESGATE_INCOME_TAG`. Helper opcional / hint; **não** exclui mais do planejado (DEV-263).
 
 ---
 
@@ -189,7 +189,7 @@ Detalhe: [`../02_regras-de-negocio/regras-por-modulo/entradas.md`](../02_regras-
 | RN-E01 | Nova entrada `received = false`; tag + descrição; valor > 0 | `IncomeSection.handleSubmit` + `createIncome` (`received ?? false`) |
 | RN-E02 | Toggle recebido (só flag) | `handleToggleReceived` → `onUpdate({ received })` |
 | RN-E03 | Série no ano civil; `received` não copia; edição “siguientes” = `year_month >=` atual | `calculateRemainingMonths`, `omitPerMonthFields`, `updateIncome`/`deleteIncome` |
-| RN-E04 | Tag *Resgate de investimentos* é histórica; entrada normal | `RESGATE_INCOME_TAG`; `isResgateIncome` (planejado) |
+| RN-E04 | Tag *Resgate de investimentos* é entrada normal (efetivado e planejado) | `RESGATE_INCOME_TAG` |
 | RN-E05 | CRUD tags; rename propaga | `updateIncomeTag` no hook |
 | RN-G06 | Não excluir tag em uso **em qualquer mês** | Adapter `updateIncomeTags` (existence check em `incomes`); UI propaga erro |
 | RN-G08 | Tag histórica no caixa efetivado / fora do planejado | `monthTotals.ts` (módulo resumo) |

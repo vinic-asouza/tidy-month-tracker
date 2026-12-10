@@ -20,7 +20,7 @@ Efetivados (padrão) | Planejados. O mesmo modo alimenta resumo, gráfico de cai
 
 ## RN-R03 — Pendências (modo efetivado)
 
-Linhas secundárias: a receber, a pagar, a investir — planejado do tipo **menos** efetivado daquele tipo. Pendência de entradas usa renda **recebida**, sem misturar entradas com tag *Resgate de investimentos* (histórico) na conta de “a receber”.
+Linhas secundárias: a receber, a pagar, a investir — planejado do tipo **menos** efetivado daquele tipo. Pendência de entradas trata a tag *Resgate de investimentos* como qualquer outra entrada.
 
 ## RN-R04 — Visão anual
 
@@ -52,7 +52,7 @@ Regra Financeira, Entradas, Gastos, Método de pagamento e Investimentos têm ab
 
 Na aba **Valores** das seções de dinheiro, cada linha mostra total e média ao mesmo tempo. Total soma os 12 meses. Média usa a janela e o divisor da RN-R04. Linha com total zero no modo ativo some. Ordenação: maior total, empate por nome em pt-BR.
 
-- Entradas: receitas do ano agrupadas pela tag (mesmo critério de classificação da visão Mensal). Tag em branco, só espaços, `—` ou `-` vira Sem classificação. Efetivado exige `received`. Planejado inclui as entradas do ano, exceto tag de resgate (RN-G08).
+- Entradas: receitas do ano agrupadas pela tag (mesmo critério de classificação da visão Mensal). Tag em branco, só espaços, `—` ou `-` vira Sem classificação. Efetivado exige `received`. Planejado inclui todas as entradas do ano, inclusive tag de resgate (RN-G08).
 - Gastos: gastos por categoria. No mesmo bloco, os mesmos gastos em fixo, parcelado e variável. Um gasto entra na categoria e no tipo, sem somar duas vezes dentro do mesmo recorte. Tipo de gasto só na aba Valores.
 - Método de pagamento: uma linha por forma usada. Cartão é a forma cujo nome coincide com um cartão cadastrado. Abaixo das linhas, o sub-bloco Cartões soma só essas formas, com a mesma média e o mesmo total do ano. Sem cartão no modo ativo, o sub-bloco não aparece. Pix e as demais formas ficam de fora da soma.
 - Investimentos: aportes agrupados pela tag (RN-I05). Tag em branco, só espaços, `—` ou `-` vira Sem classificação. Efetivado exige `invested`. Planejado inclui todos os aportes do ano.

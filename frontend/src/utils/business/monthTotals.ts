@@ -99,10 +99,8 @@ export function calculatePendingMonthTotals(
 }
 
 export function calculatePlannedMonthTotals(monthData: MonthData): EffectiveMonthTotals {
-  // Resgates só entram no efetivado: no planejado inflariam a renda sem lançamento previsto.
-  const totalIncome = monthData.incomes
-    .filter((i) => !isResgateIncome(i))
-    .reduce((sum, i) => sum + i.value, 0);
+  // Pós-carteiras (DEV-151/DEV-263): tag de resgate conta como entrada normal no planejado.
+  const totalIncome = monthData.incomes.reduce((sum, i) => sum + i.value, 0);
   const totalExpenses = monthData.expenses.reduce((sum, e) => sum + e.value, 0);
   const totalInvestments = monthData.investments.reduce((sum, i) => sum + i.value, 0);
 

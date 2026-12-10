@@ -30,7 +30,7 @@ Opcional, ano civil (RN-G05). Editar/excluir: só este mês ou meses seguintes d
 
 ## RN-E04 — Tag *Resgate de investimentos* (histórico)
 
-Não há mais resgate automático (carteiras removidas na DEV-151). A tag continua nas tags padrão de entrada; entradas antigas com ela são **entradas normais** e entram no caixa efetivado. No planejado ficam fora da base de renda (RN-G03, RN-G08).
+Não há mais resgate automático (carteiras removidas na DEV-151). A tag continua nas tags padrão de entrada; entradas com ela são **entradas normais** e entram no caixa no efetivado (`received`) e no planejado como qualquer outra tag (RN-G03, RN-G08; DEV-263).
 
 ## RN-E05 — Tags
 

@@ -181,7 +181,7 @@ describe('calculatePlannedFinancialRuleStats reconciliation', () => {
     expect(stats.essentials.currentValue).toBe(1500);
   });
 
-  it('exclui resgates da base de renda no planejado', () => {
+  it('inclui resgates na base de renda no planejado', () => {
     const monthData: MonthData = {
       incomes: [
         { id: '1', description: 'Salario', value: 5000, tag: 'Salario', date: null, received: false },
@@ -211,8 +211,8 @@ describe('calculatePlannedFinancialRuleStats reconciliation', () => {
 
     const stats = calculatePlannedFinancialRuleStats(baseRule, monthData);
 
-    expect(stats.totalIncome).toBe(5000);
-    expect(stats.essentials.current).toBeCloseTo((1500 / 5000) * 100, 5);
+    expect(stats.totalIncome).toBe(7000);
+    expect(stats.essentials.current).toBeCloseTo((1500 / 7000) * 100, 5);
   });
 });
 
