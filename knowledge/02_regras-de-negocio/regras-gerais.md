@@ -37,7 +37,7 @@ Modo **efetivado** (`monthTotals.ts`):
 
 Entradas recebidas incluem as com tag *Resgate de investimentos* (entradas históricas, tratadas como entradas normais).
 
-Modo **planejado**: mesma fórmula sobre **todos** os lançamentos do mês, sem flags. Entradas com tag *Resgate de investimentos* **não** entram na renda do saldo planejado (`isResgateIncome`): só contam no efetivado.
+Modo **planejado**: mesma fórmula sobre **todos** os lançamentos do mês, sem flags — inclusive entradas com tag *Resgate de investimentos* (entrada normal pós-carteiras, DEV-263).
 
 Desejos **não** entram em nenhuma das fórmulas.
 
@@ -60,4 +60,4 @@ O Finto mostra **uma** leitura de saldo: o **saldo do mês** — fluxo do perío
 
 ## RN-G08 — Tag *Resgate de investimentos* (histórico)
 
-A tag continua nas tags padrão de entrada (`RESGATE_INCOME_TAG`). Entradas antigas com essa tag, criadas quando havia resgate de carteira, permanecem como **entradas normais** (sem vínculo com operação). Resumo, regra 50/30/20 e estatísticas as tratam como qualquer entrada recebida no efetivado; no planejado ficam fora da base de renda (RN-G03). Não existe mais resgate automático.
+A tag continua nas tags padrão de entrada (`RESGATE_INCOME_TAG`). Entradas com essa tag (históricas ou novas) são **entradas normais**: no efetivado contam se `received`; no planejado entram na renda como qualquer outra tag (RN-G03; DEV-263). Não existe mais resgate automático nem tratamento especial de caixa.

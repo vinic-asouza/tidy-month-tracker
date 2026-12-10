@@ -147,7 +147,7 @@ Modo **efetivado** (`calculateEffectiveMonthTotals`):
 - Investimentos: `invested === true`
 - Saldo: entradas − gastos − investimentos
 
-Modo **planejado** (`calculatePlannedMonthTotals`): soma lançamentos do array **exceto** entradas com tag de resgate (`isResgateIncome`). Alinhado a RN-G03.
+Modo **planejado** (`calculatePlannedMonthTotals`): soma **todos** os lançamentos do array, inclusive tag de resgate. Alinhado a RN-G03 / DEV-263.
 
 Pendências (`calculatePendingMonthTotals`, só na UI efetivada):
 
@@ -157,7 +157,7 @@ pendingExpenses     = max(0, soma(expenses) − gastos efetivos)
 pendingInvestments  = max(0, soma(investments) − investimentos efetivos)
 ```
 
-Usar a renda **recebida** (incluindo entradas com tag de resgate) no subtraendo evita inflar “a receber” com elas (RN-R03; coberto por teste).
+Resgate segue a mesma fórmula das demais entradas (RN-R03).
 
 Hint no tile: `getResgateInflowFromIncomes` — só tag `Resgate de investimentos` **e** `received`. Só no modo efetivado.
 
@@ -228,7 +228,7 @@ Portabilidade linha a linha (além deste módulo): plano em [`exportacao-portabi
 | RN-R08 | Gráficos por seção (Regra, Entradas, Gastos, Pagamento, Investimentos) | `annualMonthlySeries.ts`, `AnnualChartTabs`, `AnnualSectionChart`, `AnnualFinancialRuleSection` |
 | RN-R09 | Pizza ao lado do Resumo mensal (Entradas, Gastos, Investimentos) | `SummaryPieChart.tsx`, seções mensais |
 | RN-G03 | Fórmulas efetivado / planejado | `monthTotals.ts` |
-| RN-G08 | Tag de resgate = entrada normal (efetivado conta; planejado fora) | `getResgateInflowFromIncomes`; `isResgateIncome` |
+| RN-G08 | Tag de resgate = entrada normal (efetivado e planejado) | `getResgateInflowFromIncomes` (hint); sem exclusão no planejado |
 
 ---
 

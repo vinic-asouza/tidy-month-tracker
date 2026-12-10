@@ -11,7 +11,6 @@ import { countActiveAverageMonths } from './annualAverage';
 import {
   calculateMonthTotals,
   isExpenseEffectivelyPaid,
-  isResgateIncome,
   type SummaryViewMode,
 } from './monthTotals';
 
@@ -146,7 +145,7 @@ function incomeIncluded(
   income: MonthData['incomes'][number],
   mode: SummaryViewMode
 ): boolean {
-  if (mode === 'planned') return !isResgateIncome(income);
+  if (mode === 'planned') return true;
   return income.received === true;
 }
 

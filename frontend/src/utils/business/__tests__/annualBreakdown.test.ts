@@ -256,7 +256,7 @@ describe('buildAnnualIncomeRows', () => {
     ]);
   });
 
-  it('exclui resgate no planejado e inclui no efetivado quando recebido', () => {
+  it('inclui resgate no planejado e no efetivado quando recebido', () => {
     const data = year([
       {
         incomes: [
@@ -266,7 +266,10 @@ describe('buildAnnualIncomeRows', () => {
       },
     ]);
 
-    expect(buildAnnualIncomeRows(data, 'planned', 12).map((r) => r.label)).toEqual(['Salário']);
+    expect(buildAnnualIncomeRows(data, 'planned', 12).map((r) => [r.label, r.total])).toEqual([
+      ['Salário', 1000],
+      [RESGATE_INCOME_TAG, 300],
+    ]);
     expect(buildAnnualIncomeRows(data, 'effective', 12).map((r) => [r.label, r.total])).toEqual([
       ['Salário', 1000],
       [RESGATE_INCOME_TAG, 300],

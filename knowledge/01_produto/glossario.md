@@ -24,7 +24,7 @@ Visão: [`visao-do-produto.md`](./visao-do-produto.md).
 | **Saldo do mês** | Entradas efetivadas − gastos efetivados − investimentos efetivados. Fluxo líquido **deste** mês — não é saldo de conta bancária. |
 | **Total do ano** | Soma dos 12 meses do ano civil, no modo efetivado ou planejado. Na visão Anual aparece junto da média, como número secundário. |
 | **Média mensal do ano** | Soma da janela ÷ meses dessa janela com entrada, gasto ou investimento no modo ativo. Ano já encerrado: janela de 12 meses. Ano corrente: janeiro até o último mês completo. Ano futuro: nenhum mês completo. Mês vazio sai do divisor. Na visão Anual é o número em destaque dos cards, da regra e das seções. Sem mês na janela, mostra ausência. |
-| **Saldo planejado** | Mesma fórmula sobre lançamentos planejados. Entradas com tag *Resgate de investimentos* ficam fora da renda planejada. Toggle **Planejados** no resumo. |
+| **Saldo planejado** | Mesma fórmula sobre lançamentos planejados (inclui tag *Resgate de investimentos*). Toggle **Planejados** no resumo. |
 | **Repetição mensal** | Cópia do lançamento nos demais meses do **mesmo ano civil**. |
 | **Parcela** | Parte de uma compra dividida em meses (pode atravessar o ano). |
 | **Importação CSV assistida** | Fluxo em Gastos em que um CSV **propõe** linhas; a pessoa mapeia colunas, revisa e só então grava. Não é Open Finance nem lançamento automático. |
@@ -40,7 +40,7 @@ Carteiras, Saldo Livre, patrimônio estimado, transferência, resgate de carteir
 
 | Termo | Significado hoje |
 | --- | --- |
-| **Resgate de investimentos** | Apenas uma **tag** de entrada, ainda nas tags padrão. Entradas antigas com ela são normais; no efetivado contam na renda, no planejado ficam fora da base. Não há mais operação de resgate. |
+| **Resgate de investimentos** | Apenas uma **tag** de entrada, ainda nas tags padrão. Conta como entrada normal no efetivado (`received`) e no planejado. Não há mais operação de resgate. |
 
 ---
 

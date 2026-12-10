@@ -35,7 +35,7 @@ Uma **meta de alocação** por usuário: três buckets (essenciais, estilo de vi
 - Três percentuais que somam 100%; default 50 / 30 / 20; `is_custom` quando o modelo não é o padrão
 - Mapear **todas** as categorias de gasto atuais para `essentials` ou `lifestyle` no wizard (passo 2). Nesse passo dá para incluir e excluir categoria pela mesma operação de [`gastos.md`](./gastos.md): exclusão recusada se o nome já aparece em gasto. Rename continua só no formulário de gasto.
 - Bucket **investimentos** = aportes do modo ativo (`invested` no efetivado; todos no planejado) / renda — **não** usa categoria de gasto (RN-F03)
-- Base de renda (RN-F02): efetivado = entradas `received` (inclui tag histórica de resgate); planejado = entradas **exceto** tag de resgate (`isResgateIncome`); renda 0 → percentuais atuais 0
+- Base de renda (RN-F02): efetivado = entradas `received` (inclui tag de resgate); planejado = **todas** as entradas (inclui tag de resgate); renda 0 → percentuais atuais 0
 - Gastos na regra: só os do modo ativo; cartão no efetivado via `isExpenseEffectivelyPaid` (RN-F03, RN-F05)
 - **Não classificado:** gasto do modo ativo cuja categoria não está no mapping; alerta + CTA; rodapé classificados + não classificado (RN-F04)
 - Mesmo toggle do resumo (`viewMode` efetivado/planejado) (RN-F05)

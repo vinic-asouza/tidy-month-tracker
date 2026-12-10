@@ -15,7 +15,6 @@ import {
 } from './annualBreakdown';
 import {
   isExpenseEffectivelyPaid,
-  isResgateIncome,
   type SummaryViewMode,
 } from './monthTotals';
 
@@ -177,7 +176,7 @@ function incomeIncluded(
   income: { tag: string; value: number; received: boolean },
   mode: SummaryViewMode
 ): boolean {
-  if (mode === 'planned') return !isResgateIncome(income);
+  if (mode === 'planned') return true;
   return income.received === true;
 }
 

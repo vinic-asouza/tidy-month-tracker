@@ -104,7 +104,7 @@ describe('calculatePendingMonthTotals', () => {
 });
 
 describe('calculatePlannedMonthTotals', () => {
-  it('exclui resgates do planejado e mantem so recebidos no efetivado', () => {
+  it('inclui resgate pendente no planejado e mantem so recebidos no efetivado', () => {
     const data = mockMonthData({
       incomes: [
         {
@@ -122,12 +122,12 @@ describe('calculatePlannedMonthTotals', () => {
     const planned = calculatePlannedMonthTotals(data);
     const effective = calculateEffectiveMonthTotals(data, []);
 
-    expect(planned.totalIncome).toBe(3000);
-    expect(planned.balance).toBe(3000);
+    expect(planned.totalIncome).toBe(3400);
+    expect(planned.balance).toBe(3400);
     expect(effective.totalIncome).toBe(3000);
   });
 
-  it('exclui resgate recebido do planejado mas soma no efetivado', () => {
+  it('inclui resgate recebido no planejado e no efetivado', () => {
     const data = mockMonthData({
       incomes: [
         {
@@ -142,7 +142,7 @@ describe('calculatePlannedMonthTotals', () => {
       ],
     });
 
-    expect(calculatePlannedMonthTotals(data).totalIncome).toBe(3000);
+    expect(calculatePlannedMonthTotals(data).totalIncome).toBe(3400);
     expect(calculateEffectiveMonthTotals(data, []).totalIncome).toBe(3400);
   });
 });
